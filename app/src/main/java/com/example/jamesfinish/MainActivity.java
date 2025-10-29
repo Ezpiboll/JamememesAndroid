@@ -9,9 +9,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -46,32 +43,38 @@ public class MainActivity extends AppCompatActivity {
         searchView = findViewById(R.id.search);
         searchView.clearFocus();
 
-        GridLayoutManager gridLayoutManager = new GridLayoutManager(MainActivity.this,  1);
+        GridLayoutManager gridLayoutManager = new GridLayoutManager(MainActivity.this, 1);
         recyclerView.setLayoutManager(gridLayoutManager);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
-        builder.setCancelable (false);
+        builder.setCancelable(false);
         builder.setView(R.layout.progress_layout);
         AlertDialog dialog = builder.create();
         dialog.show();
 
         dataList = new ArrayList<>();
-
         adapter = new MyAdapter(MainActivity.this, dataList);
         recyclerView.setAdapter(adapter);
 
         databaseReference = FirebaseDatabase.getInstance().getReference("jamesev");
         dialog.show();
 
+        // ✅ Listener con null-check agregado
         eventListener = databaseReference.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 dataList.clear();
-                for (DataSnapshot itemSnapshot: snapshot.getChildren()){
+
+                for (DataSnapshot itemSnapshot : snapshot.getChildren()) {
                     DataClass dataClass = itemSnapshot.getValue(DataClass.class);
+
+                    // ✅ Evita crashes por nodos vacíos o mal formados
+                    if (dataClass == null) continue;
+
                     dataClass.setKey(itemSnapshot.getKey());
                     dataList.add(dataClass);
                 }
+
                 adapter.notifyDataSetChanged();
                 dialog.dismiss();
             }
@@ -103,13 +106,14 @@ public class MainActivity extends AppCompatActivity {
             }
         });
     }
+
     public void searchList(String text) {
         ArrayList<DataClass> searchList = new ArrayList<>();
-        for (DataClass dataclass:dataList){
-            if (dataClass. getDataTitle(). toLowerCase(). contains(text. toLowerCase())) {
-                searchList.add(dataClass);
+        for (DataClass dataclass : dataList) {
+            if (dataclass.getDataTitle().toLowerCase().contains(text.toLowerCase())) {
+                searchList.add(dataclass);
             }
-            adapter.searchDataList(searchList);
         }
+        adapter.searchDataList(searchList);
     }
 }

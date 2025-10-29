@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MyAdapter extends RecyclerView.Adapter<MyViewsHolder> {
-    private Context context;
+    private final Context context;
     private List<DataClass> dataList;
 
     public MyAdapter(Context context, List<DataClass> dataList) {
@@ -26,27 +26,32 @@ public class MyAdapter extends RecyclerView.Adapter<MyViewsHolder> {
     @NonNull
     @Override
     public MyViewsHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.recycler_item, parent, false);
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.recycler_item, parent, false);
         return new MyViewsHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull MyViewsHolder holder, int position) {
-        holder.recTitle.setText(dataList.get(position).getDataTitle());
-        holder.recDesc.setText(dataList.get(position).getDataDesc());
-        holder.recLang.setText(dataList.get(position).getDataLang());
+        DataClass item = dataList.get(position);
+        holder.recTitle.setText(item.getDataTitle());
+        holder.recDesc.setText(item.getDataDesc());
+        holder.recLang.setText(item.getDataLang());
 
-        holder.recCard.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(context, DetailActivity.class);
-                intent.putExtra("Descripcion", dataList.get(holder.getAdapterPosition()).getDataDesc());
-                intent.putExtra("Title", dataList.get(holder.getAdapterPosition()).getDataTitle());
-                intent.putExtra( name: "Key", dataList.get(holder.getAdapterPosition()).getKey());
-                intent.putExtra("language", dataList.get(holder.getAdapterPosition()).getDataLang());
-                context.startActivity(intent);
+        holder.recCard.setOnClickListener(v -> {
+            int pos = holder.getAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION) return;
 
-            }
+            DataClass it = dataList.get(pos);
+            Intent intent = new Intent(context, DetailActivity.class);
+
+            // Usa SIEMPRE estos nombres de extra (consistentes con UpdateActivity):
+            intent.putExtra("dataTitle", it.getDataTitle());
+            intent.putExtra("dataDesc",  it.getDataDesc());
+            intent.putExtra("dataLang",  it.getDataLang());
+            intent.putExtra("key",       it.getKey());
+
+            context.startActivity(intent);
         });
     }
 
@@ -56,22 +61,20 @@ public class MyAdapter extends RecyclerView.Adapter<MyViewsHolder> {
     }
 
     public void searchDataList(ArrayList<DataClass> searchList){
-        dataList = searchList;
+        this.dataList = searchList;
         notifyDataSetChanged();
     }
 }
 
 class MyViewsHolder extends RecyclerView.ViewHolder{
-
     TextView recTitle, recDesc, recLang;
     CardView recCard;
 
-
     public MyViewsHolder(@NonNull View itemView) {
         super(itemView);
-        recCard = itemView.findViewById(R.id.recCard);
-        recDesc = itemView.findViewById(R.id.recDesc);
-        recLang = itemView.findViewById(R.id.recLang);
+        recCard  = itemView.findViewById(R.id.recCard);
+        recDesc  = itemView.findViewById(R.id.recDesc);
+        recLang  = itemView.findViewById(R.id.recLang);
         recTitle = itemView.findViewById(R.id.recTitle);
     }
 }

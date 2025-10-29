@@ -10,28 +10,29 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
-
-import java.text.DateFormat;
-import java.util.Calendar;
 
 public class UploadActivity extends AppCompatActivity {
 
-    Button saveButton;
-    EditText uploadTopic, uploadDesc, uploadLang;
+    private Button saveButton;
+    private EditText uploadTopic, uploadDesc, uploadLang;
+
+    private AlertDialog progressDialog;
+    private DatabaseReference ref;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_upload);
 
-        // Referencias a vistas (asegúrate que existan en tu XML)
         uploadDesc = findViewById(R.id.uploadDesc);
         uploadTopic = findViewById(R.id.uploadTopic);
         uploadLang  = findViewById(R.id.uploadLang);
         saveButton  = findViewById(R.id.saveButton);
+
+        ref = FirebaseDatabase.getInstance().getReference("jamesev");
 
         saveButton.setOnClickListener(v -> uploadData());
     }
@@ -41,7 +42,7 @@ public class UploadActivity extends AppCompatActivity {
         String desc  = uploadDesc.getText().toString().trim();
         String lang  = uploadLang.getText().toString().trim();
 
-        // Validaciones simples
+        // Validaciones
         if (TextUtils.isEmpty(title)) {
             uploadTopic.setError("Requerido");
             uploadTopic.requestFocus();
@@ -58,34 +59,51 @@ public class UploadActivity extends AppCompatActivity {
             return;
         }
 
-        // Dialog de progreso (opcional)
-        AlertDialog dialog = new AlertDialog.Builder(UploadActivity.this)
-                .setView(R.layout.progress_layout)
-                .setCancelable(false)
-                .create();
-        dialog.show();
+        showLoading(true);
 
-        // Construye el objeto sin imagen
-        DataClass dataClass = new DataClass(title, desc, lang);
+        // Crea objeto (ajusta nombres si tu DataClass difiere)
+        DataClass data = new DataClass(title, desc, lang);
 
-        String currentDate = DateFormat.getDateTimeInstance().format(Calendar.getInstance().getTime());
+        // Genera key automática segura
+        String key = ref.push().getKey();
+        if (key == null) {
+            showLoading(false);
+            Toast.makeText(this, "No se pudo generar la clave", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-        // Guarda en Realtime Database (usa el título como key, como en tu código original)
-        FirebaseDatabase.getInstance()
-                .getReference("jamesev")
-                .child(currentDate)
-                .setValue(dataClass)
-                .addOnCompleteListener(new OnCompleteListener<Void>() {
-                    @Override public void onComplete(@NonNull Task<Void> task) {
-                        dialog.dismiss();
-                        if (task.isSuccessful()) {
-                            Toast.makeText(UploadActivity.this, "Guardado", Toast.LENGTH_SHORT).show();
-                            finish();
-                        } else {
-                            Toast.makeText(UploadActivity.this, "Error al guardar", Toast.LENGTH_SHORT).show();
-                        }
-                    }
+        // (opcional) guardar la key dentro del objeto
+        data.setKey(key);
+
+        ref.child(key).setValue(data)
+                .addOnCompleteListener(this::onUploadComplete)
+                .addOnFailureListener(e -> {
+                    showLoading(false);
+                    Toast.makeText(this, "Error al guardar: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
     }
 
+    private void onUploadComplete(@NonNull Task<Void> task) {
+        showLoading(false);
+        if (task.isSuccessful()) {
+            Toast.makeText(this, "Guardado", Toast.LENGTH_SHORT).show();
+            finish();
+        } else {
+            Toast.makeText(this, "Error al guardar", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void showLoading(boolean show) {
+        if (show) {
+            if (progressDialog == null) {
+                progressDialog = new AlertDialog.Builder(this)
+                        .setView(R.layout.progress_layout)
+                        .setCancelable(false)
+                        .create();
+            }
+            progressDialog.show();
+        } else if (progressDialog != null && progressDialog.isShowing()) {
+            progressDialog.dismiss();
+        }
+    }
 }

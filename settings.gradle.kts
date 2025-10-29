@@ -9,6 +9,7 @@ pluginManagement {
         }
         mavenCentral()
         gradlePluginPortal()
+        // (no hace falta JitPack aquí)
     }
 }
 dependencyResolutionManagement {
@@ -16,9 +17,9 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven("https://jitpack.io") // <-- necesario para com.github.clans:fab
     }
 }
 
 rootProject.name = "Jamesfinish"
 include(":app")
- 
