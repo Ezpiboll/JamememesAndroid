@@ -5,6 +5,16 @@ public class DataClass {
     private String dataDesc;
     private String dataLang;
 
+    public String getKey() {
+        return key;
+    }
+
+    public void setKey(String key) {
+        this.key = key;
+    }
+
+    private String key;
+
     public DataClass(String dataTitle, String dataDesc, String dataLang) {
         this.dataTitle = dataTitle;
         this.dataDesc = dataDesc;

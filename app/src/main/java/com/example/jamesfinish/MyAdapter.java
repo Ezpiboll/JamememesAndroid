@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class MyAdapter extends RecyclerView.Adapter<MyViewsHolder> {
@@ -41,8 +42,10 @@ public class MyAdapter extends RecyclerView.Adapter<MyViewsHolder> {
                 Intent intent = new Intent(context, DetailActivity.class);
                 intent.putExtra("Descripcion", dataList.get(holder.getAdapterPosition()).getDataDesc());
                 intent.putExtra("Title", dataList.get(holder.getAdapterPosition()).getDataTitle());
-
+                intent.putExtra( name: "Key", dataList.get(holder.getAdapterPosition()).getKey());
+                intent.putExtra("language", dataList.get(holder.getAdapterPosition()).getDataLang());
                 context.startActivity(intent);
+
             }
         });
     }
@@ -50,6 +53,11 @@ public class MyAdapter extends RecyclerView.Adapter<MyViewsHolder> {
     @Override
     public int getItemCount() {
         return dataList.size();
+    }
+
+    public void searchDataList(ArrayList<DataClass> searchList){
+        dataList = searchList;
+        notifyDataSetChanged();
     }
 }
 

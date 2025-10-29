@@ -14,6 +14,9 @@ import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.database.FirebaseDatabase;
 
+import java.text.DateFormat;
+import java.util.Calendar;
+
 public class UploadActivity extends AppCompatActivity {
 
     Button saveButton;
@@ -65,10 +68,12 @@ public class UploadActivity extends AppCompatActivity {
         // Construye el objeto sin imagen
         DataClass dataClass = new DataClass(title, desc, lang);
 
+        String currentDate = DateFormat.getDateTimeInstance().format(Calendar.getInstance().getTime());
+
         // Guarda en Realtime Database (usa el título como key, como en tu código original)
         FirebaseDatabase.getInstance()
                 .getReference("jamesev")
-                .child(title)
+                .child(currentDate)
                 .setValue(dataClass)
                 .addOnCompleteListener(new OnCompleteListener<Void>() {
                     @Override public void onComplete(@NonNull Task<Void> task) {
